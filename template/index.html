@@ -1,1 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202123"><title>REX Cloud</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#25262b;background:#fff}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}.muted{color:#92939a}.app{height:100dvh;display:flex}
+.sidebar{width:270px;background:#f7f7f8;border-right:1px solid #e7e7e9;display:flex;flex-direction:column;padding:15px 12px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin:2px 4px 20px}.logo{width:34px;height:34px;border-radius:11px;background:#25262b;color:#fff;display:grid;place-items:center}
+.new{height:42px;border:1px solid #dedee2;background:white;border-radius:10px;text-align:left;padding:0 12px;font-weight:600}
+.label{font-size:10px;font-weight:700;letter-spacing:.1em;color:#999;margin:24px 8px 8px}.sessions{flex:1;overflow:auto}
+.session{display:flex;align-items:center;border-radius:9px;margin:3px 0}.session.active{background:#e9e9ec}.session button{border:0;background:transparent;padding:10px 8px}.session .pick{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.session .del{color:#888}
+.profile{border-top:1px solid #e5e5e8;padding-top:12px;display:flex;align-items:center;gap:8px;font-size:12px}.profile span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.top{height:58px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:14px;padding:0 18px}.top strong{flex:1;font-size:14px}.status{font-size:11px;color:#888}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#999;margin-right:6px}.dot.on{background:#16a36a}
+.body{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px}.feed{flex:1;overflow:auto;padding:25px 0}.welcome{margin:auto;text-align:center;max-width:500px;padding:35px 15px}.welcome h1{font-size:25px;letter-spacing:-.7px}.welcome p{font-size:13px;line-height:1.6}.bubble{max-width:760px;margin:0 auto 20px;display:flex;gap:14px;font-size:14px;line-height:1.65}.who{width:36px;flex-shrink:0;font-size:11px;font-weight:700;color:#777;padding-top:2px}.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.live{max-width:760px;margin:20px auto;border:1px solid #e7e7e9;border-radius:12px;overflow:hidden}.livehead{background:#fafafa;border-bottom:1px solid #eee;padding:10px 12px;display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#777;letter-spacing:.07em}.live pre{padding:12px;margin:0;min-height:45px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;color:#444}
+.composer{border:1px solid #dddde2;border-radius:15px;padding:12px;margin:0 auto 18px;width:100%;max-width:760px;box-shadow:0 4px 20px #00000008}.composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:45px;max-height:180px;font-size:14px}.foot{display:flex;align-items:center;justify-content:space-between;color:#999;font-size:10px}.send,.primary{background:#25262b;color:#fff;border:0;border-radius:10px;padding:10px 15px;font-weight:600}.send{padding:9px 12px}.plain{background:none;border:0;color:#777;padding:8px}
+.authpage{min-height:100dvh;background:#f7f7f8;display:grid;place-items:center;padding:18px}.authcard{background:white;border:1px solid #e8e8eb;border-radius:18px;padding:27px;width:min(100%,390px);box-shadow:0 12px 40px #00000009}.authcard h1{font-size:24px;margin:14px 0 5px}.authcard p{font-size:13px}.field{display:block;margin:14px 0;font-size:12px;font-weight:600}.field input{width:100%;display:block;margin-top:7px;padding:11px;border:1px solid #dddde2;border-radius:9px;outline-color:#777}.wide{width:100%;margin-top:10px}.google{background:#fff;color:#333;border:1px solid #ddd;width:100%;padding:11px;border-radius:10px;font-weight:600;margin-top:9px}.switch{font-size:12px;text-align:center;margin-top:17px}.link{border:0;background:none;color:#555;text-decoration:underline;padding:3px}.error{color:#b3261e;font-size:12px;line-height:1.5;margin:10px 0}.success{color:#137b4b;font-size:12px;margin:10px 0}
+@media(max-width:700px){.sidebar{position:absolute;z-index:5;inset:0 auto 0 0;width:min(85vw,300px);box-shadow:10px 0 30px #0002}.body{padding:0 11px}.top{padding:0 10px}.feed{padding-top:16px}.welcome h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="authView" class="authpage">
+  <form id="authForm" class="authcard">
+    <div class="logo">☁</div><h1 id="authTitle">Welcome to REX Cloud</h1>
+    <p class="muted" id="authSubtitle">Sign in to your personal cloud workspace.</p>
+    <div id="usernameWrap" class="hidden"><label class="field">Username<input id="username" autocomplete="username" maxlength="32" placeholder="Your username"></label></div>
+    <label class="field">Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+    <label class="field" id="passwordWrap">Password<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
+    <div id="authError" class="error"></div><div id="authSuccess" class="success"></div>
+    <button class="primary wide" id="submitAuth" type="submit">Sign in</button>
+    <button class="google" id="googleBtn" type="button">Continue with Google</button>
+    <div class="switch" id="switchArea"><button type="button" class="link" id="switchMode">Create account</button><button type="button" class="link" id="forgotLink">Forgot password?</button></div>
+  </form>
+</div>
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">☁</div> REX Cloud</div>
+    <button class="new" id="newSession">＋ &nbsp;New session</button>
+    <div class="label">YOUR SESSIONS</div><div id="sessionList" class="sessions"></div>
+    <div class="profile"><span id="profileEmail"></span><button class="plain" id="signOut">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <header class="top"><button class="plain" id="toggleSidebar">☰</button><strong id="sessionTitle">REX Cloud</strong><span class="status"><i id="statusDot" class="dot"></i><span id="statusText">Disconnected</span></span></header>
+    <section class="body"><div class="feed" id="feed">
+      <div class="welcome"><h1>What would you like to run?</h1><p class="muted">Create a session and enter Linux commands in this chat.</p><button class="primary" id="welcomeNew">Create a session</button></div>
+    </div>
+    <form class="composer hidden" id="commandForm"><textarea id="command" rows="2" placeholder="Enter a Linux command…"></textarea><div class="foot"><span>Enter to run · Shift + Enter for new line</span><button class="send" type="submit">Send ↑</button></div></form>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
+const firebaseConfig = {
+  apiKey: "AIzaSyARlTeIEmbs_s0kd6ptHQIFM6PJNrroKfA",
+  authDomain: "tempmail-57378.firebaseapp.com",
+  databaseURL: "https://tempmail-57378-default-rtdb.firebaseio.com",
+  projectId: "tempmail-57378",
+  storageBucket: "tempmail-57378.firebasestorage.app",
+  messagingSenderId: "1088233077799",
+  appId: "1:1088233077799:web:3bc0be02fd495567c96202"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getDatabase(app);
+const $=id=>document.getElementById(id);
+let mode="login", user=null, chats=[], active=null, ws=null, messagesUnsub=null, chatsUnsub=null, liveText="";
+const path=uid=>`users/${uid}/chats`;
+const api=location.origin;
+function authMode(m){
+ mode=m; $("authError").textContent=""; $("authSuccess").textContent="";
+ const register=m==="register", forgot=m==="forgot";
+ $("authTitle").textContent=register?"Create your account":forgot?"Reset your password":"Welcome to REX Cloud";
+ $("authSubtitle").textContent=register?"Create an account to start your cloud workspace.":forgot?"Enter your email and Firebase will send a password reset link.":"Sign in to your personal cloud workspace.";
+ $("usernameWrap").classList.toggle("hidden",!register);
+ $("passwordWrap").classList.toggle("hidden",forgot);
+ $("password").required=!forgot;
+ $("submitAuth").textContent=register?"Create account":forgot?"Send reset email":"Sign in";
+ $("googleBtn").classList.toggle("hidden",forgot);
+ $("switchMode").textContent=register?"Already have an account? Sign in":"Create account";
+ $("forgotLink").classList.toggle("hidden",register||forgot);
+}
+$("switchMode").onclick=()=>authMode(mode==="register"?"login":"login");
+$("forgotLink").onclick=()=>authMode("forgot");
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault(); $("authError").textContent=""; $("authSuccess").textContent="";
+ const email=$("email").value.trim(), password=$("password").value;
+ try{
+  if(mode==="forgot"){await sendPasswordResetEmail(auth,email);$("authSuccess").textContent="Password reset email sent. Check your inbox and spam folder.";return;}
+  if(mode==="register"){
+   const username=$("username").value.trim();
+   if(username.length<3) throw new Error("Username must be at least 3 characters.");
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(cred.user,{displayName:username});
+   await set(ref(db,`users/${cred.user.uid}/profile`),{username,email,createdAt:Date.now()});
+  }else await signInWithEmailAndPassword(auth,email,password);
+ }catch(err){$("authError").textContent=err.message.replace("Firebase: ","");}
+});
+$("googleBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){$("authError").textContent=e.message;}}
+$("signOut").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+ user=u;
+ $("authView").classList.toggle("hidden",!!u);$("appView").classList.toggle("hidden",!u);
+ if(u){
+  $("profileEmail").textContent=u.displayName||u.email||"Account";
+  const profile=ref(db,`users/${u.uid}/profile`);
+  onValue(profile,s=>{if(!s.exists())set(profile,{username:u.displayName||"User",email:u.email||"",createdAt:Date.now()});},{onlyOnce:true});
+  if(chatsUnsub)chatsUnsub();
+  chatsUnsub=onValue(ref(db,path(u.uid)),snap=>{
+   const val=snap.val()||{};chats=Object.entries(val).map(([id,v])=>({id,...v})).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   renderSessions();if(!active&&chats.length)selectChat(chats[0].id);
+  });
+ }else{if(chatsUnsub)chatsUnsub();disconnect();}
+});
+function renderSessions(){
+ $("sessionList").innerHTML="";
+ chats.forEach(c=>{
+  const row=document.createElement("div");row.className="session"+(c.id===active?" active":"");
+  const pick=document.createElement("button");pick.className="pick";pick.textContent="▢  "+(c.title||"New session");pick.onclick=()=>selectChat(c.id);
+  const del=document.createElement("button");del.className="del";del.textContent="×";del.title="Delete session";del.onclick=()=>deleteChat(c.id);
+  row.append(pick,del);$("sessionList").append(row);
+ });
+}
+async function headers(){return {Authorization:"Bearer "+await user.getIdToken()};}
+async function newSession(){
+ try{
+  const r=await fetch(api+"/api/sessions",{method:"POST",headers:await headers()});
+  if(!r.ok)throw new Error(await r.text());const data=await r.json();
+  await set(ref(db,`${path(user.uid)}/${data.id}`),{title:"New session",sessionId:data.id,createdAt:Date.now(),updatedAt:Date.now(),messages:{}});
+  selectChat(data.id);
+ }catch(e){alert("Could not create session: "+e.message);}
+}
+$("newSession").onclick=$("welcomeNew").onclick=newSession;
+async function selectChat(id){
+ active=id;renderSessions();$("sessionTitle").textContent=chats.find(c=>c.id===id)?.title||"Session";
+ $("commandForm").classList.remove("hidden");$("feed").innerHTML="";
+ if(messagesUnsub)messagesUnsub();
+ messagesUnsub=onValue(ref(db,`${path(user.uid)}/${id}/messages`),snap=>{
+  const val=snap.val()||{};const list=Object.entries(val).map(([key,v])=>({id:key,...v})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  $("feed").innerHTML="";
+  if(!list.length){$("feed").innerHTML='<div class="welcome"><h1>Session ready</h1><p class="muted">Type a Linux command below. Output streams live and is not saved as logs.</p></div>';}
+  list.forEach(m=>{const b=document.createElement("div");b.className="bubble";const w=document.createElement("div");w.className="who";w.textContent=m.role==="user"?"You":"REX";const t=document.createElement("div");t.className="msg";t.textContent=m.text;b.append(w,t);$("feed").append(b);});
+  const live=document.createElement("div");live.className="live";live.innerHTML='<div class="livehead"><span>● LIVE COMMAND OUTPUT</span><button class="link" id="clearLive">Clear screen</button></div><pre id="liveOutput"></pre>';$("feed").append(live);
+  $("clearLive").onclick=()=>{liveText="";$("liveOutput").textContent="";};
+  $("liveOutput").textContent=liveText||"Live output appears here. It is not stored.";
+  $("feed").scrollTop=$("feed").scrollHeight;
+ });
+ connect(id);
+}
+async function saveMessage(role,text){
+ const node=push(ref(db,`${path(user.uid)}/${active}/messages`));
+ await set(node,{role,text,createdAt:Date.now()});
+ const c=chats.find(x=>x.id===active), title=(c?.title==="New session"&&role==="user")?text.slice(0,38):(c?.title||"Session");
+ await update(ref(db,`${path(user.uid)}/${active}`),{title,updatedAt:Date.now()});
+}
+function disconnect(){if(ws){ws.close();ws=null;}$("statusDot").classList.remove("on");$("statusText").textContent="Disconnected";}
+async function connect(id){
+ disconnect();const token=await user.getIdToken();
+ const url=new URL(api.replace(/^http/,"ws")+"/api/terminal/"+id);url.searchParams.set("token",token);
+ ws=new WebSocket(url);
+ ws.onopen=()=>{$("statusDot").classList.add("on");$("statusText").textContent="Connected";};
+ ws.onclose=()=>{$("statusDot").classList.remove("on");$("statusText").textContent="Disconnected";};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}
+  if(d.type==="output"){liveText+=d.text;const out=$("liveOutput");if(out){out.textContent=liveText;out.scrollTop=out.scrollHeight;}}
+  if(d.type==="notice"||d.type==="error"){$("statusText").textContent=d.text;}
+ };
+}
+$("commandForm").addEventListener("submit",async e=>{
+ e.preventDefault();const box=$("command"),text=box.value.trim();if(!text||!active)return;
+ box.value="";await saveMessage("user",text);
+ if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:"input",text:text+"\n"}));
+ else $("statusText").textContent="Disconnected — reconnect by selecting the session again.";
+});
+$("command").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("commandForm").requestSubmit();}});
+async function deleteChat(id){
+ if(!confirm("Delete this session and its saved chat?"))return;
+ try{await fetch(api+"/api/sessions/"+id,{method:"DELETE",headers:await headers()});}catch{}
+ await remove(ref(db,`${path(user.uid)}/${id}`));if(active===id){active=null;disconnect();$("feed").innerHTML='<div class="welcome"><h1>What would you like to run?</h1><button class="primary" id="welcomeNew">Create a session</button></div>';$("commandForm").classList.add("hidden");$("welcomeNew").onclick=newSession;}
+}
+$("toggleSidebar").onclick=()=>document.querySelector(".sidebar").classList.toggle("hidden");
+authMode("login");
+</script>
+</body></html>
